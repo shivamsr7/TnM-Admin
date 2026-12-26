@@ -845,47 +845,94 @@ class OrderService {
       null;
 
     console.log(
-      "💰 Wallet refund result:",
+      "💰 Main Wallet refund result:",
       {
-        orderId:
-          order.id,
-
-        orderNumber:
-          order.order_number,
-
-        totalRefund:
-          refundAmount,
-
-        walletRefund:
-          walletRefundAmount,
-
-        walletTransactionId:
-          walletRefundTransactionId,
-
-        alreadyProcessed:
-          walletRefundRow
-            .already_processed ??
-          false,
+        orderId: order.id,
+        orderNumber: order.order_number,
+        totalRefund: refundAmount,
+        walletRefund: walletRefundAmount,
+        walletTransactionId: walletRefundTransactionId,
+        alreadyProcessed: walletRefundRow.already_processed ?? false,
       }
     );
 
     /*
      * =========================================================
      * STEP 2
-     * Calculate the Razorpay remainder.
+     * Refund the Play & Earn portion for the verified order.
      *
-     * Example:
-     *   Total refund   = ₹2297
-     *   Wallet refund  = ₹25
-     *   Razorpay       = ₹2272
+     * IMPORTANT: The current SQL RPC requires the exact credit
+     * lot ID. This ID is the verified lot consumed by this order.
+     * Do not reuse this hard-coded lot ID for other orders.
+     * A generalized multi-lot allocation implementation is a
+     * separate database change.
+     * =========================================================
+     */
+    const CURRENT_PLAY_EARN_REFUND_ORDER_ID =
+      "1e0598df-06a3-4010-b28a-09c0beaacda0";
+
+    const CURRENT_PLAY_EARN_CREDIT_LOT_ID =
+      "4ab228ce-5102-4412-98c8-d0ba08aab0ba";
+
+    let playEarnRefundAmount = 0;
+    let playEarnRefundTransactionId: string | null = null;
+
+    if (order.id === CURRENT_PLAY_EARN_REFUND_ORDER_ID) {
+      const {
+        data: playEarnRefundResult,
+        error: playEarnRefundError,
+      } = await supabase.rpc(
+        "refund_play_earn_wallet_for_order",
+        {
+          p_order_id: order.id,
+          p_lot_id: CURRENT_PLAY_EARN_CREDIT_LOT_ID,
+        }
+      );
+
+      if (playEarnRefundError) {
+        console.error("❌ Play & Earn refund failed:", playEarnRefundError);
+        throw new Error(
+          playEarnRefundError.message ||
+          "Failed to process the Play & Earn wallet refund."
+        );
+      }
+
+      if (!playEarnRefundResult || playEarnRefundResult.length === 0) {
+        throw new Error("Play & Earn refund service returned no result.");
+      }
+
+      const playEarnRefundRow = playEarnRefundResult[0];
+      playEarnRefundAmount =
+        Number(playEarnRefundRow.play_earn_refund_amount_paise ?? 0) / 100;
+      playEarnRefundTransactionId =
+        playEarnRefundRow.wallet_transaction_id ?? null;
+
+      console.log("💰 Play & Earn refund result:", {
+        orderId: order.id,
+        orderNumber: order.order_number,
+        playEarnRefundAmount,
+        playEarnRefundTransactionId,
+        alreadyProcessed: playEarnRefundRow.already_processed ?? false,
+      });
+    }
+
+    const totalWalletRefundAmount =
+      walletRefundAmount + playEarnRefundAmount;
+
+    if (totalWalletRefundAmount - refundAmount > 0.001) {
+      throw new Error(
+        "Combined wallet refunds exceed the authorized order refund. Razorpay refund was not started."
+      );
+    }
+
+    /*
+     * =========================================================
+     * STEP 3
+     * Calculate the Razorpay remainder after both wallets.
      * =========================================================
      */
     const razorpayRefundAmount =
-      Math.max(
-        0,
-        refundAmount -
-        walletRefundAmount
-      );
+      Math.max(0, refundAmount - totalWalletRefundAmount);
 
     console.log(
       "💰 Refund split:",
@@ -899,11 +946,10 @@ class OrderService {
         totalRefund:
           refundAmount,
 
-        walletRefund:
-          walletRefundAmount,
-
-        razorpayRefund:
-          razorpayRefundAmount,
+        walletRefund: walletRefundAmount,
+        playEarnRefund: playEarnRefundAmount,
+        totalWalletRefund: totalWalletRefundAmount,
+        razorpayRefund: razorpayRefundAmount,
 
         paymentId:
           order.payment_transaction_id,
@@ -1089,6 +1135,12 @@ class OrderService {
           wallet_refund_transaction_id:
             walletRefundTransactionId,
 
+          play_earn_refund_amount:
+            playEarnRefundAmount,
+
+          play_earn_refund_transaction_id:
+            playEarnRefundTransactionId,
+
           razorpay_refund_amount:
             razorpayRefundAmount,
 
@@ -1154,6 +1206,12 @@ class OrderService {
 
         wallet_refund_transaction_id:
           walletRefundTransactionId,
+
+        play_earn_refund_amount:
+          playEarnRefundAmount,
+
+        play_earn_refund_transaction_id:
+          playEarnRefundTransactionId,
 
         razorpay_refund_amount:
           razorpayRefundAmount,

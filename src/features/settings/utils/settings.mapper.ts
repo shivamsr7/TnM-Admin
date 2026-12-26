@@ -40,6 +40,12 @@ export function mapStoreSettingsToFormValues(
     freeShippingThreshold: settings.freeShippingThreshold,
     freeGiftThreshold: settings.freeGiftThreshold,
     shippingCharge: settings.shippingCharge,
+    shippingChargeSlabs: settings.shippingChargeSlabs ?? [
+      { min: 0, max: 698.99, charge: 99 },
+      { min: 699, max: 999, charge: 79 },
+      { min: 1000, max: 1599, charge: 59 },
+      { min: 1600, max: null, charge: 29 },
+    ],
     codEnabled: settings.codEnabled,
 
     deliveryTime: settings.deliveryTime ?? "",

@@ -44,6 +44,13 @@ class SettingsService {
       freeShippingThreshold: data.free_shipping_threshold,
       freeGiftThreshold: data.free_gift_threshold,
       shippingCharge: data.shipping_charge,
+      shippingChargeSlabs:
+        data.shipping_charge_slabs ?? [
+          { min: 0, max: 698.99, charge: 99 },
+          { min: 699, max: 999, charge: 79 },
+          { min: 1000, max: 1599, charge: 59 },
+          { min: 1600, max: null, charge: 29 },
+        ],
       codEnabled: data.cod_enabled,
 deliveryTime: data.delivery_time,
 shippingNote: data.shipping_note,

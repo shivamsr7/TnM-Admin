@@ -36,6 +36,7 @@ export interface StoreSettings {
   freeShippingThreshold: number | null;
   freeGiftThreshold: number | null;
   shippingCharge: number | null;
+  shippingChargeSlabs: ShippingChargeSlab[];
   codEnabled: boolean;
 deliveryTime: string;
 shippingNote: string;
@@ -77,4 +78,9 @@ twitterCard: "summary" | "summary_large_image";
 
   createdAt: string;
   updatedAt: string;
+}
+export interface ShippingChargeSlab {
+  min: number;
+  max: number | null;
+  charge: number;
 }
