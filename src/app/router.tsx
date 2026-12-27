@@ -4,6 +4,7 @@ import PublicRoute from "@/features/auth/components/PublicRoute";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 
 import AdminLayout from "@/components/layout/AdminLayout";
+import CashbackLayout from "@/features/cashback/layouts/CashbackLayout";
 
 import LoginPage from "@/features/auth/pages/LoginPage";
 import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage";
@@ -73,7 +74,10 @@ import WalletSettingsPage from "@/features/wallet/pages/WalletSettingsPage";
 import WalletDashboardPage from "@/features/wallet/pages/WalletDashboardPage";
 
 import AdminCourierRateChecker from "@/features/shipping/components/AdminCourierRateChecker";
-
+import CashbackDashboardPage
+  from "@/features/cashback/pages/CashbackDashboardPage";
+  import CashbackSettingsPage
+  from "@/features/cashback/pages/CashbackSettingsPage";
 /*
  * ============================================================
  * PLAY & EARN ADMIN
@@ -94,6 +98,9 @@ import PlayEarnWalletCustomersPage
 
 import PlayEarnCheckoutSettingsPage
   from "@/features/playEarnAdmin/pages/PlayEarnCheckoutSettingsPage";
+import CashbackOrdersPage from "@/features/cashback/pages/CashbackOrdersPage";
+import CashbackCustomersPage from "@/features/cashback/pages/CashbackCustomersPage";
+import CashbackProcessingPage from "@/features/cashback/pages/CashbackProcessingPage";
 
 export const router = createBrowserRouter([
   // ============================================================
@@ -449,6 +456,39 @@ export const router = createBrowserRouter([
             path: "policies",
             element: <PoliciesPage />,
           },
+        ],
+      },
+
+      // ============================================================
+      // SEPARATE CASHBACK ADMIN
+      // Uses its own sidebar/header while sharing ProtectedRoute auth.
+      // ============================================================
+      {
+        path: "/cashback",
+        element: <CashbackLayout />,
+        children: [
+          // Add the Cashback page components here as they are created.
+          // Example:
+          {
+      index: true,
+      element: <CashbackDashboardPage />,
+    },
+              {
+      path: "settings",
+      element: <CashbackSettingsPage />,
+    },
+    {
+  path: "orders",
+  element: <CashbackOrdersPage />,
+},
+   {
+  path: "customers",
+  element: <CashbackCustomersPage />,
+},
+ {
+  path: "processing",
+  element: <CashbackProcessingPage />,
+}
         ],
       },
     ],

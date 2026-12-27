@@ -44,6 +44,7 @@ const groupMatchers: Record<string, string[]> = {
     "Orders",
     "Customers",
     "Wallet",
+    "Cashback",
     "Coupons",
   ],
   "Customer Experience": [

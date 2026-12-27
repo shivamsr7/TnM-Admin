@@ -22,6 +22,7 @@ import {
   MessageCircle,
   Handshake,
   Wallet,
+  BadgePercent,
   Truck,
   Sparkles,
 } from "lucide-react";
@@ -142,7 +143,11 @@ export const menuItems = [
       },
     ],
   },
-
+{
+  title: "Cashback",
+  path: "/cashback",
+  icon: BadgePercent,
+},
   {
     title: "Collaborators",
     path: "/collaborators",
