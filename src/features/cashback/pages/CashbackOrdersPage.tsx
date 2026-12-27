@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { RefreshCw, Search, SlidersHorizontal, Eye, X, Loader2, AlertCircle, CalendarClock, Wallet, ShoppingBag } from "lucide-react";
+import { RefreshCw, Search, SlidersHorizontal, Eye, X, Loader2, AlertCircle, CalendarClock, ShoppingBag } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type CashbackStatus =
