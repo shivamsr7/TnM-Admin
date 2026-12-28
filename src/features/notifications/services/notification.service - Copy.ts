@@ -727,6 +727,60 @@ class NotificationService {
         `
         : "";
 
+    // Cashback summary for admin-managed order lifecycle emails.
+    // Order Placed is handled by the Store Front notification service.
+    let cashbackEmailSection = "";
+
+    if (status !== "placed") {
+      try {
+        const { data: orderRecord, error: orderLookupError } = await supabase
+          .from("orders")
+          .select("id")
+          .eq("order_number", orderNumber)
+          .maybeSingle();
+
+        if (orderLookupError) throw orderLookupError;
+
+        if (orderRecord?.id) {
+          const { data: cashbackRecord, error: cashbackLookupError } = await supabase
+            .from("order_cashback")
+            .select("cashback_amount_paise, status, rule_snapshot")
+            .eq("order_id", orderRecord.id)
+            .maybeSingle();
+
+          if (cashbackLookupError) throw cashbackLookupError;
+
+          const cashbackPaise = Number(cashbackRecord?.cashback_amount_paise ?? 0);
+          const cashbackStatus = cashbackRecord?.status;
+
+          if (cashbackPaise > 0 && (cashbackStatus === "pending" || cashbackStatus === "credited")) {
+            const snapshot = cashbackRecord?.rule_snapshot as Record<string, unknown> | null;
+            const rawDelay = Number(snapshot?.credit_delay_days ?? 7);
+            const creditDelayDays = Number.isFinite(rawDelay) && rawDelay >= 0 ? rawDelay : 7;
+            const delayText = `${creditDelayDays} ${creditDelayDays === 1 ? "day" : "days"}`;
+            const cashbackMessage = cashbackStatus === "credited"
+              ? "This cashback has been credited to your Main Wallet."
+              : `Your cashback is pending. It will be credited to your Main Wallet ${delayText} after your order is delivered.`;
+
+            cashbackEmailSection = `
+              <tr>
+                <td style="padding:24px 24px 0;">
+                  <div style="padding:18px;background:#fbf6e9;border:1px solid #ead9b5;">
+                    <div style="font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:25px;font-weight:600;color:#49371d;">Your T&amp;M Cashback</div>
+                    <div style="margin-top:8px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:700;color:#8b6424;">${formatMoney(cashbackPaise / 100)}</div>
+                    <div style="margin-top:7px;font-size:13px;line-height:21px;color:#625e57;">${cashbackMessage}</div>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+        }
+      } catch (cashbackError) {
+        // Never let a cashback lookup failure prevent the order email from sending.
+        console.error("Failed to load order cashback for status email:", cashbackError);
+      }
+    }
+
     const statusContent = {
 
       placed: {
@@ -2843,6 +2897,7 @@ class NotificationService {
 
 
         ${walletSummarySection}
+        ${cashbackEmailSection}
 
         ${trackingSection}
 

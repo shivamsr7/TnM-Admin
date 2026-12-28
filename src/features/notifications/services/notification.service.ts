@@ -1658,24 +1658,38 @@ class NotificationService {
                   and helps us create an even better experience for you.
                 </div>
 
-                <div style="text-align:center;">
-                  <a
-                    href="https://tnmonline.in/account/review-earn"
-                    target="_blank"
+                <div
+                  style="
+                    margin-top:18px;
+                    padding:14px 16px;
+                    background:#f3eee4;
+                    border:1px solid #e8dfd0;
+                    text-align:left;
+                  "
+                >
+                  <div
                     style="
-                      display:inline-block;
-                      margin-top:18px;
-                      padding:13px 28px;
-                      background:#8b6424;
-                      color:#ffffff;
-                      text-decoration:none;
-                      font-size:12px;
+                      font-size:13px;
+                      line-height:20px;
                       font-weight:700;
-                      letter-spacing:.8px;
+                      color:#49371d;
                     "
                   >
-                    REVIEW &amp; EARN&nbsp; →
-                  </a>
+                    How to submit your review:
+                  </div>
+                  <div
+                    style="
+                      margin-top:7px;
+                      font-size:13px;
+                      line-height:22px;
+                      color:#625e57;
+                    "
+                  >
+                    1. Visit <strong>tnmonline.in</strong> and log in to your account.<br />
+                    2. Go to <strong>My Account</strong>.<br />
+                    3. Open the <strong>Review &amp; Earn</strong> section.<br />
+                    4. Select your delivered purchase and share your review.
+                  </div>
                 </div>
               </div>
             </td>
