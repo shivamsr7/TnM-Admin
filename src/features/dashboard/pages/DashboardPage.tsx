@@ -43,7 +43,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="w-full min-w-0 space-y-8 p-6">
+    <div className="space-y-8">
       <DashboardHeader
         onRefresh={refetch}
         isRefreshing={isFetching}

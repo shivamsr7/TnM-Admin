@@ -70,7 +70,7 @@ const openOrdersPage = () => {
 };
   if (isLoading) {
     return (
-      <div className="rounded-2xl border bg-white p-6 shadow-sm">
+      <div className="w-full min-w-0 max-w-full rounded-2xl border bg-white p-4 shadow-sm md:p-6">
         <div className="animate-pulse space-y-4">
           <div className="h-6 w-48 rounded bg-gray-200" />
 
@@ -86,10 +86,10 @@ const openOrdersPage = () => {
   }
 
   return (
-    <div className="rounded-2xl border bg-white shadow-sm">
+    <div className="w-full min-w-0 max-w-full rounded-2xl border bg-white shadow-sm">
       {/* Header */}
 
-      <div className="flex items-center justify-between border-b p-6">
+      <div className="flex items-center justify-between gap-3 border-b p-4 md:p-6">
         <div>
           <div>
   <h2 className="text-xl font-bold text-gray-900">
@@ -117,8 +117,8 @@ const openOrdersPage = () => {
           No recent orders found.
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+          <table className="w-full min-w-[760px] md:min-w-0">
             <thead>
               <tr className="border-b text-left text-sm text-gray-500">
                 <th className="px-6 py-4">Customer</th>

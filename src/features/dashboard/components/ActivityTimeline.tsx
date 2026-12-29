@@ -9,7 +9,7 @@ export default function ActivityTimeline() {
   } = useRecentActivity();
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="w-full min-w-0 max-w-full rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:p-6">
       {/* Header */}
       <div className="mb-6 flex items-center gap-3">
         <div className="rounded-xl bg-violet-100 p-3">
