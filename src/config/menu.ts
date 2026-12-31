@@ -1,3 +1,4 @@
+
 import {
   LayoutDashboard,
   Package,
@@ -25,6 +26,7 @@ import {
   BadgePercent,
   Truck,
   Sparkles,
+  UserRoundCheck,
 } from "lucide-react";
 
 export const menuItems = [
@@ -143,11 +145,13 @@ export const menuItems = [
       },
     ],
   },
-{
-  title: "Cashback",
-  path: "/cashback",
-  icon: BadgePercent,
-},
+
+  {
+    title: "Cashback",
+    path: "/cashback",
+    icon: BadgePercent,
+  },
+
   {
     title: "Collaborators",
     path: "/collaborators",
@@ -206,6 +210,12 @@ export const menuItems = [
     title: "Membership",
     path: "/membership",
     icon: Crown,
+  },
+
+  {
+    title: "Profile Completion Bonus",
+    path: "/profile-completion-bonus",
+    icon: UserRoundCheck,
   },
 
   {

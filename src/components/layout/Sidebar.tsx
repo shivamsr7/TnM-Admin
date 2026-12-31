@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -40,6 +41,7 @@ const groupMatchers: Record<string, string[]> = {
     "Tags",
     "Products",
   ],
+
   Sales: [
     "Orders",
     "Customers",
@@ -47,6 +49,7 @@ const groupMatchers: Record<string, string[]> = {
     "Cashback",
     "Coupons",
   ],
+
   "Customer Experience": [
     "Customer Queries",
     "Reviews",
@@ -54,8 +57,10 @@ const groupMatchers: Record<string, string[]> = {
     "Collaborators",
     "Membership",
     "Rewards",
+    "Profile Completion Bonus",
     "Notify Requests",
   ],
+
   Content: [
     "Homepage",
     "Homepage Sections",
@@ -66,13 +71,15 @@ const groupMatchers: Record<string, string[]> = {
     "Policies",
     "Banners",
   ],
+
   System: ["Settings"],
 };
 
 function findGroup(title: string) {
   return (
-    Object.entries(groupMatchers).find(([, titles]) => titles.includes(title))?.[0] ||
-    "More"
+    Object.entries(groupMatchers).find(([, titles]) =>
+      titles.includes(title)
+    )?.[0] || "More"
   );
 }
 
@@ -84,8 +91,12 @@ function hasActiveChild(item: MenuItem, pathname: string) {
   );
 }
 
-export default function Sidebar({ open, onClose }: SidebarProps) {
+export default function Sidebar({
+  open,
+  onClose,
+}: SidebarProps) {
   const location = useLocation();
+
   const [expanded, setExpanded] = useState<string[]>([]);
 
   const groupedItems = useMemo(() => {
@@ -93,18 +104,20 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
     for (const item of menuItems) {
       const group = findGroup(item.title);
+
       groups[group] ??= [];
       groups[group].push(item);
     }
 
-    // Keep Customer Queries available even if an older menu.ts has not yet
-    // been updated. It will not be duplicated when it already exists.
+    // Keep Customer Queries available even if an older menu.ts
+    // has not yet been updated. It will not be duplicated.
     const alreadyHasQueries = menuItems.some(
       (item) => item.title === "Customer Queries"
     );
 
     if (!alreadyHasQueries) {
       groups["Customer Experience"] ??= [];
+
       groups["Customer Experience"].unshift({
         title: "Customer Queries",
         path: "/customer-queries",
@@ -118,10 +131,16 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
   useEffect(() => {
     const activeParents = Object.values(groupedItems)
       .flat()
-      .filter((item) => hasActiveChild(item, location.pathname))
+      .filter((item) =>
+        hasActiveChild(item, location.pathname)
+      )
       .map((item) => item.title);
 
-    setExpanded((current) => Array.from(new Set([...current, ...activeParents])));
+    setExpanded((current) =>
+      Array.from(
+        new Set([...current, ...activeParents])
+      )
+    );
   }, [groupedItems, location.pathname]);
 
   const toggle = (title: string) => {
@@ -134,9 +153,15 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
   const renderItem = (item: MenuItem) => {
     const Icon = item.icon || HelpCircle;
+
     const hasChildren = Boolean(item.children?.length);
+
     const isOpen = expanded.includes(item.title);
-    const childActive = hasActiveChild(item, location.pathname);
+
+    const childActive = hasActiveChild(
+      item,
+      location.pathname
+    );
 
     if (hasChildren) {
       return (
@@ -159,11 +184,21 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             >
               <Icon size={17} strokeWidth={1.8} />
             </span>
-            <span className="min-w-0 flex-1 truncate">{item.title}</span>
+
+            <span className="min-w-0 flex-1 truncate">
+              {item.title}
+            </span>
+
             {isOpen ? (
-              <ChevronDown size={15} className="text-slate-400" />
+              <ChevronDown
+                size={15}
+                className="text-slate-400"
+              />
             ) : (
-              <ChevronRight size={15} className="text-slate-400" />
+              <ChevronRight
+                size={15}
+                className="text-slate-400"
+              />
             )}
           </button>
 
@@ -201,7 +236,10 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       <NavLink
         key={item.title}
         to={item.path}
-        end={item.path === "/dashboard" || item.path === "/"}
+        end={
+          item.path === "/dashboard" ||
+          item.path === "/"
+        }
         onClick={onClose}
         className={({ isActive }) =>
           `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${
@@ -222,7 +260,10 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             >
               <Icon size={17} strokeWidth={1.8} />
             </span>
-            <span className="min-w-0 flex-1 truncate">{item.title}</span>
+
+            <span className="min-w-0 flex-1 truncate">
+              {item.title}
+            </span>
           </>
         )}
       </NavLink>
@@ -236,10 +277,12 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <AppLogo />
           </div>
+
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight text-slate-950">
               T&M Jewels
             </p>
+
             <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
               Admin Panel
             </p>
@@ -269,24 +312,33 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           }
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-            <LayoutDashboard size={17} strokeWidth={1.8} />
+            <LayoutDashboard
+              size={17}
+              strokeWidth={1.8}
+            />
           </span>
+
           Dashboard
         </NavLink>
 
         <div className="space-y-5">
-          {Object.entries(groupedItems).map(([group, items]) => (
-            <section key={group}>
-              <p className="mb-2 px-3 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                {group}
-              </p>
-              <div className="space-y-0.5">
-                {items
-                  .filter((item) => item.title !== "Dashboard")
-                  .map(renderItem)}
-              </div>
-            </section>
-          ))}
+          {Object.entries(groupedItems).map(
+            ([group, items]) => (
+              <section key={group}>
+                <p className="mb-2 px-3 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                  {group}
+                </p>
+
+                <div className="space-y-0.5">
+                  {items
+                    .filter(
+                      (item) => item.title !== "Dashboard"
+                    )
+                    .map(renderItem)}
+                </div>
+              </section>
+            )
+          )}
         </div>
       </div>
 
@@ -294,9 +346,10 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         <button
           type="button"
           onClick={async () => {
-            await import("@/lib/supabase").then(({ supabase }) =>
-              supabase.auth.signOut()
+            await import("@/lib/supabase").then(
+              ({ supabase }) => supabase.auth.signOut()
             );
+
             window.location.href = "/login";
           }}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600"
@@ -304,6 +357,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50">
             <LogOut size={16} />
           </span>
+
           Sign out
         </button>
       </div>
@@ -314,7 +368,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     <>
       <div
         className={`fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] transition-opacity lg:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
+          open
+            ? "opacity-100"
+            : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
         aria-hidden="true"
@@ -322,7 +378,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-[272px] border-r border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-out lg:translate-x-0 lg:shadow-none ${
-          open ? "translate-x-0" : "-translate-x-full"
+          open
+            ? "translate-x-0"
+            : "-translate-x-full"
         }`}
       >
         {content}

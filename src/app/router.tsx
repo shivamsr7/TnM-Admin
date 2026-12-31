@@ -78,6 +78,8 @@ import CashbackDashboardPage
   from "@/features/cashback/pages/CashbackDashboardPage";
   import CashbackSettingsPage
   from "@/features/cashback/pages/CashbackSettingsPage";
+  import ProfileCompletionBonusPage
+  from "@/features/profileCompletionBonus/pages/ProfileCompletionBonusPage";
 /*
  * ============================================================
  * PLAY & EARN ADMIN
@@ -264,7 +266,10 @@ export const router = createBrowserRouter([
             path: "banners",
             element: <BannersPage />,
           },
-
+{
+  path: "profile-completion-bonus",
+  element: <ProfileCompletionBonusPage />,
+},
           // ======================================================
           // SETTINGS
           // ======================================================
