@@ -69,8 +69,11 @@ type GameSetting = {
 
 type ThreeNumbersConfig = {
   mode?: string;
-  reward_paise?: number;
-  rewards?: Record<string, unknown>;
+  jackpot_777_paise?: number;
+  triple_paise?: number;
+  sequence_paise?: number;
+  double_paise?: number;
+  daily_budget_paise?: number;
 };
 
 
@@ -266,23 +269,21 @@ function rupeesToPaise(
    3 NUMBERS CONFIG
 ============================================================ */
 
-function getThreeNumbersReward(
+function getThreeNumbersConfig(
   config: Record<string, unknown>
-): number {
-  const typed =
-    config as ThreeNumbersConfig;
+): Required<ThreeNumbersConfig> {
+  const typed = config as ThreeNumbersConfig;
 
-  if (
-    typed.reward_paise != null
-  ) {
-    return (
-      Number(
-        typed.reward_paise
-      ) || 0
-    );
-  }
-
-  return 0;
+  // Preserve existing settings when present; use the agreed defaults
+  // for a newly configured 3 Numbers game.
+  return {
+    mode: typed.mode ?? "tiered",
+    jackpot_777_paise: Number(typed.jackpot_777_paise ?? 1000),
+    triple_paise: Number(typed.triple_paise ?? 500),
+    sequence_paise: Number(typed.sequence_paise ?? 200),
+    double_paise: Number(typed.double_paise ?? 100),
+    daily_budget_paise: Number(typed.daily_budget_paise ?? 100000),
+  };
 }
 
 
@@ -946,8 +947,8 @@ export default function PlayEarnGameSettingsPage() {
      THREE NUMBERS
   ========================================================== */
 
-  const threeNumbersReward =
-    getThreeNumbersReward(
+  const threeNumbersConfig =
+    getThreeNumbersConfig(
       selectedGame.reward_config
     );
 
@@ -966,27 +967,21 @@ export default function PlayEarnGameSettingsPage() {
      UPDATE 3 NUMBERS
   ========================================================== */
 
-  const updateThreeNumbersReward =
-    (value: string) => {
-
-      updateSelectedGame(
-        (game) => ({
+  const updateThreeNumbersConfig =
+    (
+      key: Exclude<keyof ThreeNumbersConfig, "mode">,
+      value: string
+    ) => {
+      updateSelectedGame((game) => {
+        return {
           ...game,
-
           reward_config: {
             ...game.reward_config,
-
-            mode:
-              "configurable",
-
-            reward_paise:
-              rupeesToPaise(
-                value
-              ),
+            mode: "tiered",
+            [key]: rupeesToPaise(value),
           },
-        })
-      );
-
+        };
+      });
     };
 
 
@@ -1181,19 +1176,17 @@ export default function PlayEarnGameSettingsPage() {
           "three_numbers"
         ) {
 
-          const current =
-            selectedGame.reward_config as ThreeNumbersConfig;
+          const current = getThreeNumbersConfig(
+            selectedGame.reward_config
+          );
 
           rewardConfig = {
-            ...current,
-
-            mode:
-              "configurable",
-
-            reward_paise:
-              getThreeNumbersReward(
-                selectedGame.reward_config
-              ),
+            mode: "tiered",
+            jackpot_777_paise: current.jackpot_777_paise,
+            triple_paise: current.triple_paise,
+            sequence_paise: current.sequence_paise,
+            double_paise: current.double_paise,
+            daily_budget_paise: current.daily_budget_paise,
           };
 
         }
@@ -2434,86 +2427,86 @@ export default function PlayEarnGameSettingsPage() {
             "three_numbers" && (
 
             <SectionCard
-              title="3 Numbers Reward"
-              description="Configure the reward paid when all three numbers match."
+              title="3 Numbers Reward Settings"
+              description="Configure reward amounts and the total daily payout budget."
             >
-
-              <div
-                className="
-                  max-w-md
-                "
-              >
-
+              <div className="grid gap-4 sm:grid-cols-2">
                 <NumberField
-                  label="Winning Reward"
+                  label="777 Jackpot Reward"
                   hint="INR"
-                  value={paiseToRupees(
-                    threeNumbersReward
-                  )}
+                  value={paiseToRupees(threeNumbersConfig.jackpot_777_paise)}
                   min={0}
                   step={1}
-                  onChange={
-                    updateThreeNumbersReward
+                  onChange={(value) =>
+                    updateThreeNumbersConfig("jackpot_777_paise", value)
                   }
                 />
 
-              </div>
-
-
-              <div
-                className="
-                  mt-5
-                  flex
-                  items-start
-                  gap-3
-                  rounded-xl
-                  border
-                  border-violet-100
-                  bg-violet-50
-                  p-4
-                "
-              >
-
-                <Trophy
-                  size={17}
-                  className="
-                    mt-0.5
-                    shrink-0
-                    text-violet-600
-                  "
+                <NumberField
+                  label="Other Triple Reward"
+                  hint="INR"
+                  value={paiseToRupees(threeNumbersConfig.triple_paise)}
+                  min={0}
+                  step={1}
+                  onChange={(value) =>
+                    updateThreeNumbersConfig("triple_paise", value)
+                  }
                 />
 
+                <NumberField
+                  label="Consecutive Sequence Reward"
+                  hint="INR"
+                  value={paiseToRupees(threeNumbersConfig.sequence_paise)}
+                  min={0}
+                  step={1}
+                  onChange={(value) =>
+                    updateThreeNumbersConfig("sequence_paise", value)
+                  }
+                />
 
-                <div>
+                <NumberField
+                  label="Two Matching Digits Reward"
+                  hint="INR"
+                  value={paiseToRupees(threeNumbersConfig.double_paise)}
+                  min={0}
+                  step={1}
+                  onChange={(value) =>
+                    updateThreeNumbersConfig("double_paise", value)
+                  }
+                />
 
-                  <p
-                    className="
-                      text-xs
-                      font-semibold
-                      text-violet-900
-                    "
-                  >
-                    Winning rule
-                  </p>
-
-
-                  <p
-                    className="
-                      mt-1
-                      text-xs
-                      leading-5
-                      text-violet-700
-                    "
-                  >
-                    A reward is issued only when all
-                    three server-generated numbers are
-                    identical.
-                  </p>
-
-                </div>
-
+                <NumberField
+                  label="Daily Total Payout Budget"
+                  hint="INR"
+                  value={paiseToRupees(threeNumbersConfig.daily_budget_paise)}
+                  min={0}
+                  step={50}
+                  onChange={(value) =>
+                    updateThreeNumbersConfig("daily_budget_paise", value)
+                  }
+                />
               </div>
 
+              <div className="mt-5 rounded-xl border border-violet-100 bg-violet-50 p-4">
+                <div className="flex items-start gap-3">
+                  <Trophy size={18} className="mt-0.5 shrink-0 text-violet-600" />
+                  <div>
+                    <p className="text-xs font-semibold text-violet-900">
+                      Winning rules
+                    </p>
+                    <ul className="mt-2 space-y-1 text-xs leading-5 text-violet-700">
+                      <li>777: Jackpot reward</li>
+                      <li>000, 111, 222 and other triples: Other triple reward</li>
+                      <li>123, 321 and other consecutive sequences: Sequence reward</li>
+                      <li>Exactly two matching digits: Two matching digits reward</li>
+                      <li>No match: No reward</li>
+                    </ul>
+                    <p className="mt-2 text-xs text-violet-700">
+                      Maximum 5 plays per customer per India calendar day. Total payouts stop when the daily budget is reached.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </SectionCard>
           )}
 
