@@ -103,6 +103,8 @@ import PlayEarnCheckoutSettingsPage
 import CashbackOrdersPage from "@/features/cashback/pages/CashbackOrdersPage";
 import CashbackCustomersPage from "@/features/cashback/pages/CashbackCustomersPage";
 import CashbackProcessingPage from "@/features/cashback/pages/CashbackProcessingPage";
+import ReferralProgramPage
+  from "@/features/referralProgram/pages/ReferralProgramPage";
 
 export const router = createBrowserRouter([
   // ============================================================
@@ -430,7 +432,14 @@ export const router = createBrowserRouter([
             path: "membership/:customerId",
             element: <MembershipDetailsPage />,
           },
+// ======================================================
+// REFERRAL PROGRAMME
+// ======================================================
 
+{
+  path: "referral-program",
+  element: <ReferralProgramPage />,
+},
           // ======================================================
           // NOTIFY
           // ======================================================

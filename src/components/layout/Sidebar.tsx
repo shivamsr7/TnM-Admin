@@ -56,6 +56,7 @@ const groupMatchers: Record<string, string[]> = {
     "Instagram Reviews",
     "Collaborators",
     "Membership",
+    "Referral Programme",
     "Rewards",
     "Profile Completion Bonus",
     "Notify Requests",

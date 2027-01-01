@@ -27,6 +27,7 @@ import {
   Truck,
   Sparkles,
   UserRoundCheck,
+  UsersRound,
 } from "lucide-react";
 
 export const menuItems = [
@@ -211,6 +212,11 @@ export const menuItems = [
     path: "/membership",
     icon: Crown,
   },
+  {
+  title: "Referral Programme",
+  path: "/referral-program",
+  icon: UsersRound,
+},
 
   {
     title: "Profile Completion Bonus",
